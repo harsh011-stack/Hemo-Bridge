@@ -1,7 +1,9 @@
 from django.db import models
+from django.conf import settings
 
 
 class Donor(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='donor_profile')
 
     BLOOD_GROUP_CHOICES = [
         ("A+", "A+"),
