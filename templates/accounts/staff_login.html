@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administrator Login | HemoBridge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#242424;min-height:100vh;display:grid;place-items:center;padding:24px}
+.shell{width:min(880px,100%);display:grid;grid-template-columns:1fr 1fr;background:white;border-radius:18px;overflow:hidden;box-shadow:0 12px 45px #0002}
+.brand{background:#8b0000;color:white;padding:48px 32px;display:flex;flex-direction:column;justify-content:center}.brand h1{font-size:32px;margin:0 0 12px}.brand p{line-height:1.6}
+.panel{padding:40px 32px}h2{margin:0 0 8px}.muted{color:#666;line-height:1.5}label{display:block;font-weight:bold;margin:20px 0 8px}input{width:100%;padding:12px;border:1px solid #bbb;border-radius:8px;font:inherit}.password{display:flex;gap:8px}.password input{min-width:0}button{cursor:pointer;font:inherit;border:0;border-radius:8px;padding:12px}.toggle{background:#eee;color:#333}.submit{background:#8b0000;color:white;width:100%;margin:24px 0 16px;font-weight:bold}.errors{color:#8b0000;background:#fff0f0;padding:12px;border-radius:8px;margin:12px 0}.errors ul{padding-left:20px;margin:0}a{color:#8b0000} :focus-visible{outline:3px solid #2866b1;outline-offset:2px}@media(max-width:650px){.shell{grid-template-columns:1fr}.brand,.panel{padding:28px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<section class="brand"><h1>🩸 HemoBridge</h1><p>Blood Bank Management System</p><p>Manage donors, blood inventory, hospitals and requests in one place.</p></section>
+<section class="panel">
+<h2>Administrator Login</h2><p class="muted">Sign in with your existing staff account.</p>
+<form method="post">
+{% csrf_token %}
+{% if form.errors %}<div class="errors" role="alert">{{ form.non_field_errors }}{{ form.username.errors }}{{ form.password.errors }}</div>{% endif %}
+<label for="id_username">Username</label>
+<input id="id_username" name="username" autocomplete="username" value="{{ form.username.value|default_if_none:'' }}" required autofocus>
+<label for="id_password">Password</label>
+<div class="password"><input id="id_password" type="password" name="password" autocomplete="current-password" required><button class="toggle" type="button" id="toggle" aria-controls="id_password" aria-pressed="false">Show</button></div>
+<input type="hidden" name="next" value="{{ next }}">
+<button class="submit" type="submit">Sign in</button>
+</form>
+<a href="{% url 'home' %}">Return to main website</a>
+</section>
+</main>
+<script>
+const toggle=document.getElementById('toggle'), password=document.getElementById('id_password');
+toggle.addEventListener('click',()=>{const show=password.type==='password';password.type=show?'text':'password';toggle.textContent=show?'Hide':'Show';toggle.setAttribute('aria-pressed',String(show));});
+</script>
+</body>
+</html>
