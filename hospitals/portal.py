@@ -11,6 +11,22 @@ from django.views.decorators.http import require_POST
 from django.views.decorators.cache import never_cache
 
 from .models import Hospital
+from requests.models import BloodRequest
+from bloodbank.models import BloodInventory
+from django.db.models import Count, F
+from django.contrib import messages
+
+
+class HospitalRequestForm(forms.ModelForm):
+    class Meta:
+        model = BloodRequest
+        fields = ("patient_name", "blood_group", "units_required", "urgency", "reason")
+
+    def clean_units_required(self):
+        units = self.cleaned_data["units_required"]
+        if units < 1:
+            raise ValidationError("Enter at least one unit.")
+        return units
 
 
 class HospitalAccountForm(UserCreationForm):
@@ -63,8 +79,31 @@ def portal(request):
     hospital = Hospital.objects.filter(user=request.user).first()
     if request.user.is_staff or hospital is None:
         return redirect("hospital_login")
+    form = HospitalRequestForm(request.POST if request.method == "POST" else None,
+                               initial={"blood_group": request.GET.get("blood_group", "")})
+    if request.method == "POST":
+        if not hospital.is_verified:
+            raise PermissionDenied
+        if form.is_valid():
+            with transaction.atomic():
+                # Claim a verified profile before accepting a request.
+                if not Hospital.objects.filter(pk=hospital.pk, user=request.user,
+                    is_verified=True).update(is_verified=F("is_verified")):
+                    raise PermissionDenied
+                item = form.save(commit=False)
+                item.hospital = hospital
+                item.status = "Pending"
+                item.save()
+            messages.success(request, "Blood request submitted successfully.")
+            return redirect("hospital_portal")
     requests = hospital.blood_requests.order_by("-request_date") if hospital.is_verified else []
-    return render(request, "hospitals/portal.html", {"mode": "portal", "hospital": hospital, "requests": requests})
+    counts = dict(requests.values("status").annotate(count=Count("id")).values_list("status", "count")) if hospital.is_verified else {}
+    stats = [{"label": "Total", "count": sum(counts.values())}] + [
+        {"label": status, "count": counts.get(status, 0)} for status, _ in BloodRequest.STATUS_CHOICES]
+    stock = dict(BloodInventory.objects.values_list("blood_group", "units_available")) if hospital.is_verified else {}
+    inventory = [{"group": group, "units": stock.get(group)} for group, _ in BloodInventory.BLOOD_GROUP_CHOICES]
+    return render(request, "hospitals/portal.html", {"mode": "portal", "hospital": hospital,
+        "requests": requests, "form": form, "stats": stats, "inventory": inventory})
 
 
 @require_POST
