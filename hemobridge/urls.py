@@ -7,6 +7,7 @@ from .dashboard_views import (
     dashboard_requests,
     approve_dashboard_request,
     reject_dashboard_request,
+    complete_dashboard_request,
 )
 
 
@@ -44,6 +45,9 @@ urlpatterns = [
         reject_dashboard_request,
         name="reject_dashboard_request"
     ),
+
+    path("dashboard/requests/<int:request_id>/complete/",
+         complete_dashboard_request, name="complete_dashboard_request"),
 
     # Django Admin
     path(
