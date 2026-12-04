@@ -62,7 +62,7 @@ class HospitalLoginView(LoginView):
 def portal(request):
     hospital = Hospital.objects.filter(user=request.user).first()
     if request.user.is_staff or hospital is None:
-        raise PermissionDenied
+        return redirect("hospital_login")
     requests = hospital.blood_requests.order_by("-request_date") if hospital.is_verified else []
     return render(request, "hospitals/portal.html", {"mode": "portal", "hospital": hospital, "requests": requests})
 
