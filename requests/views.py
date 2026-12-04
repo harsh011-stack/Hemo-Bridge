@@ -1,44 +1,18 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.views.decorators.http import require_GET
+from urllib.parse import urlencode
 
-from .forms import BloodRequestForm
 
-
+@require_GET
 def blood_request(request):
-
-    blood_group = request.GET.get(
-        "blood_group",
-        ""
-    )
-
-    if request.method == "POST":
-
-        form = BloodRequestForm(request.POST)
-
-        if form.is_valid():
-
-            form.save()
-
-            return redirect("request_success")
-
-    else:
-
-        form = BloodRequestForm(
-            blood_group=blood_group
-        )
-
-    return render(
-        request,
-        "requests/blood_request.html",
-        {
-            "form": form,
-            "blood_group": blood_group,
-        }
-    )
+    url = reverse("hospital_portal")
+    group = request.GET.get("blood_group")
+    if group:
+        url += "?" + urlencode({"blood_group": group})
+    return redirect(url)
 
 
+@require_GET
 def request_success(request):
-
-    return render(
-        request,
-        "requests/request_success.html"
-    )
+    return redirect("hospital_portal")
