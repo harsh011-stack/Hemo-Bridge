@@ -13,7 +13,7 @@ from requests.models import BloodRequest
 
 
 @never_cache
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 @require_GET
 def download_report(request, report_type):
     if report_type not in ("inventory", "donors", "requests"):
