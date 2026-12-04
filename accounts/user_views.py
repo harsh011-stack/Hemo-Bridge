@@ -8,6 +8,18 @@ from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.decorators.cache import never_cache
 from hospitals.models import Hospital
+from donors.models import Donor
+from donors.forms import DonorForm
+from django.db import transaction, IntegrityError
+from django.contrib import messages
+from django.views.decorators.http import require_http_methods
+
+
+class PersonalDonorForm(DonorForm):
+    class Meta(DonorForm.Meta):
+        fields = ("name", "email", "phone", "date_of_birth", "gender",
+                  "blood_group", "address", "city", "is_available")
+
 
 
 def is_regular(user):
@@ -48,10 +60,35 @@ class UserLoginView(LoginView):
 
 @never_cache
 @login_required(login_url="user_login")
+@require_http_methods(["GET", "POST"])
 def user_dashboard(request):
     if not is_regular(request.user):
         return redirect("login_selection")
-    return render(request, "accounts/user_portal.html", {"mode": "dashboard"})
+    donor = Donor.objects.filter(user=request.user).first()
+    form = PersonalDonorForm(request.POST if request.method == "POST" else None,
+        instance=donor, initial={"name": request.user.get_full_name(), "email": request.user.email} if donor is None else None)
+    if donor:
+        for field in ("blood_group", "date_of_birth", "gender", "name", "email"):
+            form.fields[field].disabled = True
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                if donor:
+                    Donor.objects.filter(pk=donor.pk, user=request.user).update(
+                        phone=form.cleaned_data["phone"], address=form.cleaned_data["address"],
+                        city=form.cleaned_data["city"], is_available=form.cleaned_data["is_available"])
+                else:
+                    item = form.save(commit=False)
+                    item.user = request.user
+                    item.save()
+        except IntegrityError:
+            form.add_error(None, "A donor record already exists. Contact an administrator for assistance.")
+        else:
+            messages.success(request, "Donor profile saved.")
+            return redirect("user_dashboard")
+    history = donor.donation_history.all() if donor else []
+    return render(request, "accounts/user_portal.html", {"mode": "dashboard",
+        "donor": donor, "donor_form": form, "history": history})
 
 
 @require_POST
