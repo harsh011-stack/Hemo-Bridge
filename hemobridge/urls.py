@@ -3,6 +3,7 @@ from django.urls import include, path
 
 from .views import home
 from accounts.views import StaffLoginView, staff_logout
+from accounts import user_views
 from .report_views import download_report
 from .dashboard_views import (
     dashboard,
@@ -14,6 +15,12 @@ from .dashboard_views import (
 
 
 urlpatterns = [
+    path("accounts/", user_views.login_selection, name="login_selection"),
+    path("accounts/register/", user_views.user_register, name="user_register"),
+    path("accounts/login/", user_views.UserLoginView.as_view(), name="user_login"),
+    path("accounts/dashboard/", user_views.user_dashboard, name="user_dashboard"),
+    path("accounts/logout/", user_views.user_logout, name="user_logout"),
+
 
     # Main Website
     path(
