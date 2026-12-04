@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Donor
+from .models import Donor, DonationHistory
 
 
 @admin.register(Donor)
@@ -25,3 +25,26 @@ class DonorAdmin(admin.ModelAdmin):
         "email",
         "phone",
     )
+
+
+@admin.register(DonationHistory)
+class DonationHistoryAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "donor",
+        "donation_date",
+        "units_donated",
+        "donation_location",
+    )
+
+    list_filter = (
+        "donation_date",
+        "donation_location",
+    )
+
+    search_fields = (
+        "donor__name",
+        "donor__email",
+    )
+
+    ordering = ("-donation_date",)

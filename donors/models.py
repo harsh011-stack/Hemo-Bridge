@@ -57,3 +57,38 @@ class Donor(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.blood_group})"
+
+# --------------------------------------------------
+# DONOR DONATION HISTORY
+# --------------------------------------------------
+
+class DonationHistory(models.Model):
+
+    donor = models.ForeignKey(
+        Donor,
+        on_delete=models.CASCADE,
+        related_name="donation_history"
+    )
+
+    donation_date = models.DateField()
+
+    units_donated = models.PositiveIntegerField(default=1)
+
+    donation_location = models.CharField(
+        max_length=200,
+        blank=True
+    )
+
+    notes = models.TextField(
+        blank=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.donor.name} - {self.donation_date}"
+
+    class Meta:
+        ordering = ["-donation_date"]

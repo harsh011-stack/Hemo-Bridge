@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Delete Donor | HemoBridge</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            width: 100%;
+            max-width: 520px;
+            padding: 35px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.09);
+        }
+
+        .icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #8b0000;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .donor-info {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 22px 0;
+            color: #333;
+            line-height: 1.8;
+        }
+
+        .warning {
+            color: #b00000;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button, a {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: #b00000;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #eee;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+
+        <div class="icon">⚠️</div>
+
+        <h1>Delete Donor?</h1>
+
+        <p>
+            Are you sure you want to delete this donor
+            from the HemoBridge database?
+        </p>
+
+        <div class="donor-info">
+            <strong>Name:</strong> {{ donor.name }}<br>
+            <strong>Email:</strong> {{ donor.email }}<br>
+            <strong>Blood Group:</strong> {{ donor.blood_group }}<br>
+            <strong>City:</strong> {{ donor.city }}
+        </div>
+
+        <p class="warning">
+            Warning: This action cannot be undone.
+        </p>
+
+        <div class="actions">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <button type="submit" class="delete-btn">
+                    Yes, Delete Donor
+                </button>
+            </form>
+
+            <a href="{% url 'donor_management' %}"
+               class="cancel-btn">
+                Cancel
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

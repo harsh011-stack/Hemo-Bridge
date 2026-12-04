@@ -1,0 +1,236 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Donation History | HemoBridge</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        <span>🩸</span> HemoBridge
+    </div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="{% url 'blood_availability' %}">Find Blood</a>
+        <a href="{% url 'donor_register' %}">Become a Donor</a>
+        <a href="{% url 'donor_management' %}">Donor Management</a>
+    </nav>
+
+</header>
+
+<div class="container mt-5 mb-5">
+
+    <h1 class="mb-4">Donation History</h1>
+
+<!-- DONATION STATISTICS -->
+
+<div class="row g-4 mb-5">
+
+    <!-- Total Donors -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow border-primary">
+
+            <div class="card-body text-center">
+
+                <h6 class="text-primary">Total Donors</h6>
+
+                <h2>{{ total_donors }}</h2>
+
+                <p class="mb-0">Registered donors</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Total Donations -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow border-danger">
+
+            <div class="card-body text-center">
+
+                <h6 class="text-danger">Total Donations</h6>
+
+                <h2>{{ total_donations }}</h2>
+
+                <p class="mb-0">Donation records</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Total Units -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow border-success">
+
+            <div class="card-body text-center">
+
+                <h6 class="text-success">Total Units</h6>
+
+                <h2>{{ total_units }}</h2>
+
+                <p class="mb-0">Units donated</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Donations -->
+
+    <div class="col-md-3">
+
+        <div class="card shadow border-warning">
+
+            <div class="card-body text-center">
+
+                <h6 class="text-warning">This Month</h6>
+
+                <h2>{{ recent_donations }}</h2>
+
+                <p class="mb-0">Recent donations</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Add Donation -->
+
+    <div class="card shadow mb-5">
+
+        <div class="card-header bg-danger text-white">
+            <h4>Record New Donation</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn btn-danger">
+                    Record Donation
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Donation Records -->
+
+    <div class="card shadow">
+
+        <div class="card-header bg-dark text-white">
+            <h4>Donation Records</h4>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-danger">
+
+                        <tr>
+                            <th>Donor</th>
+                            <th>Blood Group</th>
+                            <th>Donation Date</th>
+                            <th>Units</th>
+                            <th>Location</th>
+                            <th>Notes</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for donation in donations %}
+
+                        <tr>
+                            <td>{{ donation.donor.name }}</td>
+                            <td>{{ donation.donor.blood_group }}</td>
+                            <td>{{ donation.donation_date }}</td>
+                            <td>{{ donation.units_donated }}</td>
+                            <td>{{ donation.donation_location|default:"—" }}</td>
+                            <td>{{ donation.notes|default:"—" }}</td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="text-center">
+                                No donation records available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer id="contact">
+
+    <h2>🩸 HemoBridge</h2>
+
+    <p>Connecting Donors. Saving Lives.</p>
+
+    <div class="copyright">
+        © 2026 HemoBridge Blood Bank Management System
+    </div>
+
+</footer>
+
+</body>
+
+</html>
