@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+from .services import transition_request
 from django.contrib import admin, messages
 from django.db import transaction
 
@@ -35,101 +37,34 @@ class BloodRequestAdmin(admin.ModelAdmin):
         "-request_date",
     )
 
-    actions = [
-        "approve_requests",
-        "reject_requests",
-    ]
+    actions = ["approve_requests", "reject_requests", "complete_requests"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("hospital", "patient_name", "blood_group", "units_required",
+                "urgency", "reason", "status", "request_date")
+
+    def _apply(self, request, queryset, target):
+        for pk in queryset.values_list("pk", flat=True):
+            try:
+                transition_request(pk, target)
+                self.message_user(request, f"Request {pk}: {target}.", messages.SUCCESS)
+            except ValidationError as exc:
+                self.message_user(request, "; ".join(exc.messages), messages.ERROR)
 
     @admin.action(description="Approve selected blood requests")
     def approve_requests(self, request, queryset):
-
-        approved_count = 0
-
-        for blood_request in queryset:
-
-            if blood_request.status != "Pending":
-                self.message_user(
-                    request,
-                    f"{blood_request.patient_name}'s request is already "
-                    f"{blood_request.status}.",
-                    level=messages.WARNING,
-                )
-                continue
-
-            try:
-
-                with transaction.atomic():
-
-                    inventory = BloodInventory.objects.select_for_update().get(
-                        blood_group=blood_request.blood_group
-                    )
-
-                    if inventory.units_available < blood_request.units_required:
-
-                        self.message_user(
-                            request,
-                            f"Not enough {blood_request.blood_group} blood "
-                            f"for {blood_request.patient_name}. "
-                            f"Available: {inventory.units_available}, "
-                            f"Required: {blood_request.units_required}.",
-                            level=messages.ERROR,
-                        )
-
-                        continue
-
-                    inventory.units_available -= blood_request.units_required
-                    inventory.save()
-
-                    blood_request.status = "Approved"
-                    blood_request.save()
-
-                    approved_count += 1
-
-            except BloodInventory.DoesNotExist:
-
-                self.message_user(
-                    request,
-                    f"No inventory record found for "
-                    f"{blood_request.blood_group}.",
-                    level=messages.ERROR,
-                )
-
-        if approved_count:
-
-            self.message_user(
-                request,
-                f"{approved_count} blood request(s) approved successfully "
-                f"and inventory updated.",
-                level=messages.SUCCESS,
-            )
+        self._apply(request, queryset, "Approved")
 
     @admin.action(description="Reject selected blood requests")
     def reject_requests(self, request, queryset):
+        self._apply(request, queryset, "Rejected")
 
-        rejected_count = 0
-
-        for blood_request in queryset:
-
-            if blood_request.status != "Pending":
-
-                self.message_user(
-                    request,
-                    f"{blood_request.patient_name}'s request is already "
-                    f"{blood_request.status}.",
-                    level=messages.WARNING,
-                )
-
-                continue
-
-            blood_request.status = "Rejected"
-            blood_request.save()
-
-            rejected_count += 1
-
-        if rejected_count:
-
-            self.message_user(
-                request,
-                f"{rejected_count} blood request(s) rejected.",
-                level=messages.SUCCESS,
-            )
+    @admin.action(description="Complete selected blood requests")
+    def complete_requests(self, request, queryset):
+        self._apply(request, queryset, "Completed")
