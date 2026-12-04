@@ -56,3 +56,29 @@ class UserPortalTests(TestCase):
     def test_home_inventory(self):
         BloodInventory.objects.create(blood_group="A+", units_available=17)
         self.assertContains(self.client.get(reverse("home")), "17 units")
+
+
+class RecoveryTests(TestCase):
+    def setUp(self):
+        from hospitals.models import Hospital
+        self.regular = get_user_model().objects.create_user("recovery_user", email="user@example.test", password="Demo-pass-5831!")
+        self.hospital = get_user_model().objects.create_user("recovery_hospital", email="hospital@example.test", password="Demo-pass-5831!")
+        Hospital.objects.create(user=self.hospital, name="Demo Hospital", registration_number="REC-1", email=self.hospital.email, phone="1234567890", address="Demo", city="Demo")
+
+    def test_username_recovery(self):
+        from django.core import mail
+        self.assertRedirects(self.client.post(reverse("user_forgot_username"), {"email": self.regular.email}), reverse("recovery_sent"))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(self.regular.username, mail.outbox[0].body)
+
+    def test_hospital_role_isolation(self):
+        from django.core import mail
+        self.assertRedirects(self.client.post(reverse("user_forgot_password"), {"email": self.hospital.email}), reverse("recovery_sent"))
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertRedirects(self.client.post(reverse("hospital_forgot_password"), {"email": self.hospital.email}), reverse("recovery_sent"))
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_unknown_email_generic_response(self):
+        from django.core import mail
+        self.assertRedirects(self.client.post(reverse("user_forgot_username"), {"email": "missing@example.test"}), reverse("recovery_sent"))
+        self.assertEqual(len(mail.outbox), 0)
