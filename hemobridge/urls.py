@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from .views import home
+from .report_views import download_report
 from .dashboard_views import (
     dashboard,
     dashboard_requests,
@@ -26,6 +27,8 @@ urlpatterns = [
         dashboard,
         name="dashboard"
     ),
+
+    path("dashboard/reports/<str:report_type>/", download_report, name="download_report"),
 
     # Blood Request Management
     path(
