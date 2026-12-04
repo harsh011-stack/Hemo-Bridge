@@ -4,6 +4,7 @@ from django.urls import include, path
 from .views import home
 from accounts.views import StaffLoginView, staff_logout
 from accounts import user_views, recovery
+from hospitals import portal as hospital_views
 from django.views.generic import TemplateView
 from .report_views import download_report
 from .dashboard_views import (
@@ -98,5 +99,8 @@ urlpatterns = [
         "requests/",
         include("requests.urls")
     ),
+    path("hospitals/portal/new/", hospital_views.portal, {"page": "new"}, name="hospital_new_request"),
+    path("hospitals/portal/history/", hospital_views.portal, {"page": "history"}, name="hospital_history"),
+    path("hospitals/portal/profile/", hospital_views.portal, {"page": "profile"}, name="hospital_profile"),
     path("hospitals/", include("hospitals.urls")),
 ]
