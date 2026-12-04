@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,7 +11,7 @@
 .brand{background:#8b0000;color:white;padding:48px 32px;display:flex;flex-direction:column;justify-content:center}.brand h1{font-size:32px;margin:0 0 12px}.brand p{line-height:1.6}
 .panel{padding:40px 32px}h2{margin:0 0 8px}.muted{color:#666;line-height:1.5}label{display:block;font-weight:bold;margin:20px 0 8px}input{width:100%;padding:12px;border:1px solid #bbb;border-radius:8px;font:inherit}.password{display:flex;gap:8px}.password input{min-width:0}button{cursor:pointer;font:inherit;border:0;border-radius:8px;padding:12px}.toggle{background:#eee;color:#333}.submit{background:#8b0000;color:white;width:100%;margin:24px 0 16px;font-weight:bold}.errors{color:#8b0000;background:#fff0f0;padding:12px;border-radius:8px;margin:12px 0}.errors ul{padding-left:20px;margin:0}a{color:#8b0000} :focus-visible{outline:3px solid #2866b1;outline-offset:2px}@media(max-width:650px){.shell{grid-template-columns:1fr}.brand,.panel{padding:28px}}
 </style>
-</head>
+<link rel="stylesheet" href="{% static 'css/portal-polish.css' %}"></head>
 <body>
 <main class="shell">
 <section class="brand"><h1>🩸 HemoBridge</h1><p>Blood Bank Management System</p><p>Manage donors, blood inventory, hospitals and requests in one place.</p></section>
