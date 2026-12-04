@@ -98,11 +98,14 @@
 
         <div class="icon">⚠️</div>
 
-        <h1>Delete Donor?</h1>
+        <h1>{% if protected %}Donor Protected{% else %}Delete Donor?{% endif %}</h1>
 
         <p>
-            Are you sure you want to delete this donor
-            from the HemoBridge database?
+            {% if protected %}
+            This donor has donation records and cannot be deleted. You can mark the donor unavailable instead.
+            {% else %}
+            Are you sure you want to delete this donor from the HemoBridge database?
+            {% endif %}
         </p>
 
         <div class="donor-info">
@@ -112,12 +115,15 @@
             <strong>City:</strong> {{ donor.city }}
         </div>
 
+        {% if not protected %}
         <p class="warning">
             Warning: This action cannot be undone.
         </p>
+        {% endif %}
 
         <div class="actions">
 
+            {% if not protected %}
             <form method="POST">
                 {% csrf_token %}
 
@@ -125,6 +131,7 @@
                     Yes, Delete Donor
                 </button>
             </form>
+            {% endif %}
 
             <a href="{% url 'donor_management' %}"
                class="cancel-btn">
