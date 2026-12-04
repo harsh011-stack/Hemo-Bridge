@@ -1107,6 +1107,11 @@
 
                                     </div>
 
+                                {% elif blood_request.status == "Approved" %}
+                                    <form method="post" action="{% url 'complete_dashboard_request' blood_request.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="action-button approve">Mark Completed</button>
+                                    </form>
                                 {% else %}
 
                                     <button
