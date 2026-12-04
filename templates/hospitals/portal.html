@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hospital Portal | HemoBridge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#222;font:16px Arial,sans-serif}header{background:#8b0000;color:white;padding:24px}header a{color:white}main{max-width:900px;margin:32px auto;padding:24px;background:white;border-radius:14px;box-shadow:0 4px 20px #0001}label{display:block;font-weight:bold;margin-bottom:6px}input,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:6px;font:inherit}button{background:#8b0000;color:white;border:0;padding:12px 20px;border-radius:7px;cursor:pointer}a{color:#8b0000}.errorlist{color:#a00000}.helptext{font-size:13px;color:#666}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid #ddd}.table{overflow:auto}.notice{background:#fff3cd;padding:16px;border-radius:8px}
+</style></head><body><header><strong>🩸 HemoBridge | Hospital Portal</strong> · <a href="{% url 'home' %}">Main website</a></header><main>
+{% if mode == "register" %}
+<h1>Hospital Registration</h1><p>New accounts require administrator verification.</p>
+<form method="post">{% csrf_token %}{{ account.as_p }}{{ form.as_p }}<button>Register hospital</button></form>
+<p>Already registered? <a href="{% url 'hospital_login' %}">Sign in</a></p>
+{% elif mode == "login" %}
+<h1>Hospital Login</h1><form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Sign in</button></form>
+<p>New hospital? <a href="{% url 'hospital_register' %}">Register here</a></p>
+{% else %}
+<h1>{{ hospital.name }}</h1><form method="post" action="{% url 'hospital_logout' %}">{% csrf_token %}<button>Sign out</button></form>
+{% if hospital.is_verified %}
+<p>Verification: Approved</p><h2>Your blood requests</h2><div class="table"><table><thead><tr><th>Blood group</th><th>Units</th><th>Urgency</th><th>Status</th><th>Date</th></tr></thead><tbody>
+{% for item in requests %}<tr><td>{{ item.blood_group }}</td><td>{{ item.units_required }}</td><td>{{ item.urgency }}</td><td>{{ item.status }}</td><td>{{ item.request_date|date:"d M Y" }}</td></tr>{% empty %}<tr><td colspan="5">No requests yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="notice">Your hospital is awaiting administrator verification. Request history is unavailable until approved.</p>{% endif %}
+{% endif %}
+</main></body></html>
