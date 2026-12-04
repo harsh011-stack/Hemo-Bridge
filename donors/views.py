@@ -11,7 +11,9 @@ from datetime import timedelta
 from django.contrib.auth.decorators import login_required
 
 from django.contrib.admin.views.decorators import staff_member_required
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import Q, F
+from bloodbank.models import BloodInventory
 from django.shortcuts import (
     render,
     redirect,
@@ -274,7 +276,7 @@ def delete_donor(request, donor_id):
     # DONATION HISTORY MANAGEMENT
 
 
-@login_required
+@staff_member_required
 def donation_history(request):
 
     donations = DonationHistory.objects.select_related("donor").all()
@@ -284,12 +286,26 @@ def donation_history(request):
 
         
         if form.is_valid():
-            donation = form.save()
+            with transaction.atomic():
+                donation = form.save()
+                donor = donation.donor
+                Donor.objects.filter(pk=donor.pk).filter(
+                    Q(last_donation_date__isnull=True)
+                    | Q(last_donation_date__lt=donation.donation_date)
+                ).update(last_donation_date=donation.donation_date)
 
-            # Update donor's last donation date
-            donor = donation.donor
-            donor.last_donation_date = donation.donation_date
-            donor.save(update_fields=["last_donation_date"])
+                # Only explicitly cleared units enter available inventory.
+                if request.POST.get("cleared_for_inventory") == "yes":
+                    inventory, _ = BloodInventory.objects.get_or_create(
+                        blood_group=donor.blood_group
+                    )
+                    BloodInventory.objects.filter(pk=inventory.pk).update(
+                        units_available=F("units_available") + donation.units_donated,
+                        last_updated=timezone.now(),
+                    )
+                    messages.success(request, "Donation recorded and cleared units added to stock.")
+                else:
+                    messages.success(request, "Donation recorded. Available stock unchanged.")
 
             return redirect("donation_history")
 
@@ -339,7 +355,7 @@ def donation_history(request):
 # INDIVIDUAL DONOR DONATION HISTORY
 # --------------------------------------------------
 
-@login_required
+@staff_member_required
 def donor_donation_history(request, donor_id):
 
     donor = get_object_or_404(Donor, id=donor_id)
