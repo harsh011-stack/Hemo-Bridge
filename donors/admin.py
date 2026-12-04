@@ -27,6 +27,18 @@ class DonorAdmin(admin.ModelAdmin):
     )
 
 
+    def has_delete_permission(self, request, obj=None):
+        # Disable bulk deletion and preserve donors with donation records.
+        if obj is None or obj.donation_history.exists():
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_readonly_fields(self, request, obj=None):
+        if obj and obj.donation_history.exists():
+            return ("blood_group",)
+        return ()
+
+
 @admin.register(DonationHistory)
 class DonationHistoryAdmin(admin.ModelAdmin):
 
@@ -48,3 +60,13 @@ class DonationHistoryAdmin(admin.ModelAdmin):
     )
 
     ordering = ("-donation_date",)
+
+    # All new records must go through the inventory-aware dashboard.
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
