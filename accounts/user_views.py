@@ -71,22 +71,28 @@ class UserLoginView(LoginView):
 @never_cache
 @login_required(login_url="user_login")
 @require_http_methods(["GET", "POST"])
-def user_dashboard(request):
+def user_dashboard(request, page="overview"):
     if not is_regular(request.user):
         return redirect("login_selection")
     donor = Donor.objects.filter(user=request.user).first()
-    action = request.POST.get("action", "donor") if request.method == "POST" else ""
+    routes = {"overview": "user_dashboard", "profile": "user_profile", "donor": "user_donor", "eligibility": "user_eligibility", "password": "user_password", "history": "user_history"}
+    # Keep legacy dashboard POSTs working for existing clients and tests.
+    action = (request.POST.get("action", "donor") if page == "overview" else {"profile": "account", "donor": "donor", "password": "password"}.get(page, "")) if request.method == "POST" else ""
+    destination = routes[page]
+    if request.method == "POST" and page in ("history", "eligibility"):
+        from django.http import HttpResponseNotAllowed
+        return HttpResponseNotAllowed(["GET"])
     account_form = AccountDetailsForm(request.POST if action == "account" else None, instance=request.user)
     password_form = PasswordChangeForm(request.user, request.POST if action == "password" else None)
     if action == "account" and account_form.is_valid():
         account_form.save()
         messages.success(request, "Account details updated.")
-        return redirect("user_dashboard")
+        return redirect(destination)
     if action == "password" and password_form.is_valid():
         user = password_form.save()
         update_session_auth_hash(request, user)
         messages.success(request, "Password changed successfully.")
-        return redirect("user_dashboard")
+        return redirect(destination)
     form = PersonalDonorForm(request.POST if action == "donor" else None,
         instance=donor, initial={"name": request.user.get_full_name(), "email": request.user.email} if donor is None else None)
     if donor:
@@ -107,11 +113,11 @@ def user_dashboard(request):
             form.add_error(None, "A donor record already exists. Contact an administrator for assistance.")
         else:
             messages.success(request, "Donor profile saved.")
-            return redirect("user_dashboard")
+            return redirect(destination)
     history = donor.donation_history.all() if donor else []
     next_date = donor.last_donation_date + timedelta(days=90) if donor and donor.last_donation_date else None
     interval_met = next_date <= timezone.localdate() if next_date else None
-    return render(request, "accounts/user_portal.html", {"mode": "dashboard",
+    return render(request, "accounts/user_portal.html", {"mode": "dashboard", "page": ({"account": "profile", "password": "password", "donor": "donor"}.get(action, page) if request.method == "POST" else page),
         "donor": donor, "donor_form": form, "history": history,
         "account_form": account_form, "password_form": password_form,
         "next_date": next_date, "interval_met": interval_met})
