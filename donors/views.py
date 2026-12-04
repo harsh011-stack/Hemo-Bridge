@@ -228,6 +228,9 @@ def edit_donor(request, donor_id):
             instance=donor
         )
 
+        if donor.donation_history.exists():
+            form.fields["blood_group"].disabled = True
+
         if form.is_valid():
             form.save()
             return redirect("donor_management")
@@ -235,6 +238,8 @@ def edit_donor(request, donor_id):
     else:
 
         form = DonorForm(instance=donor)
+        if donor.donation_history.exists():
+            form.fields["blood_group"].disabled = True
 
     context = {
         "form": form,
@@ -263,7 +268,14 @@ def delete_donor(request, donor_id):
     # Delete only after confirmation through POST
     if request.method == "POST":
 
-        donor.delete()
+        with transaction.atomic():
+            Donor.objects.filter(pk=donor.pk).update(is_available=F("is_available"))
+            if donor.donation_history.exists():
+                return render(request, "donors/delete_donor.html", {
+                    "donor": donor,
+                    "protected": True,
+                })
+            donor.delete()
 
         return redirect("donor_management")
 
@@ -271,7 +283,7 @@ def delete_donor(request, donor_id):
     return render(
         request,
         "donors/delete_donor.html",
-        {"donor": donor}
+        {"donor": donor, "protected": donor.donation_history.exists()}
     )
     # DONATION HISTORY MANAGEMENT
 
