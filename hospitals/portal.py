@@ -97,7 +97,7 @@ def portal(request):
             messages.success(request, "Blood request submitted successfully.")
             return redirect("hospital_portal")
     requests = hospital.blood_requests.order_by("-request_date") if hospital.is_verified else []
-    counts = dict(requests.values("status").annotate(count=Count("id")).values_list("status", "count")) if hospital.is_verified else {}
+    counts = dict(requests.order_by().values("status").annotate(count=Count("id")).values_list("status", "count")) if hospital.is_verified else {}
     stats = [{"label": "Total", "count": sum(counts.values())}] + [
         {"label": status, "count": counts.get(status, 0)} for status, _ in BloodRequest.STATUS_CHOICES]
     stock = dict(BloodInventory.objects.values_list("blood_group", "units_available")) if hospital.is_verified else {}
