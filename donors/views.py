@@ -69,7 +69,7 @@ def donor_success(request):
 # DONOR MANAGEMENT
 # --------------------------------------------------
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 def donor_management(request):
 
     donors = Donor.objects.all().order_by("-created_at")
@@ -213,7 +213,7 @@ def donor_management(request):
 # EDIT DONOR DETAILS
 # --------------------------------------------------
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 def edit_donor(request, donor_id):
 
     donor = get_object_or_404(
@@ -257,7 +257,7 @@ def edit_donor(request, donor_id):
 # DELETE DONOR
 # --------------------------------------------------
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 def delete_donor(request, donor_id):
 
     donor = get_object_or_404(
@@ -288,7 +288,7 @@ def delete_donor(request, donor_id):
     # DONATION HISTORY MANAGEMENT
 
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 def donation_history(request):
 
     donations = DonationHistory.objects.select_related("donor").all()
@@ -374,7 +374,7 @@ def donation_history(request):
 # INDIVIDUAL DONOR DONATION HISTORY
 # --------------------------------------------------
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 def donor_donation_history(request, donor_id):
 
     donor = get_object_or_404(Donor, id=donor_id)
