@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Hospital
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 def hospital_management(request):
 
     # ========================================================
@@ -134,7 +134,7 @@ def hospital_management(request):
 from django.shortcuts import get_object_or_404, redirect
 
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 def hospital_detail(request, hospital_id):
 
     hospital = get_object_or_404(
@@ -151,7 +151,7 @@ def hospital_detail(request, hospital_id):
     )
 
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 def toggle_hospital_verification(
     request,
     hospital_id
