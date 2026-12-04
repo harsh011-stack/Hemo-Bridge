@@ -77,13 +77,16 @@ class HospitalLoginView(LoginView):
 
 @never_cache
 @login_required(login_url="hospital_login")
-def portal(request):
+def portal(request, page="overview"):
     hospital = Hospital.objects.filter(user=request.user).first()
     if request.user.is_staff or hospital is None:
         return redirect("hospital_login")
     form = HospitalRequestForm(request.POST if request.method == "POST" else None,
                                initial={"blood_group": request.GET.get("blood_group", "")})
     if request.method == "POST":
+        if page not in ("overview", "new"):
+            from django.http import HttpResponseNotAllowed
+            return HttpResponseNotAllowed(["GET"])
         if not hospital.is_verified:
             raise PermissionDenied
         if form.is_valid():
@@ -105,7 +108,7 @@ def portal(request):
     stock = dict(BloodInventory.objects.values_list("blood_group", "units_available")) if hospital.is_verified else {}
     inventory = [{"group": group, "units": stock.get(group)} for group, _ in BloodInventory.BLOOD_GROUP_CHOICES]
     return render(request, "hospitals/portal.html", {"mode": "portal", "hospital": hospital,
-        "requests": requests, "form": form, "stats": stats, "inventory": inventory})
+        "requests": requests, "form": form, "stats": stats, "inventory": inventory, "page": "new" if request.method == "POST" else page})
 
 
 @require_POST
