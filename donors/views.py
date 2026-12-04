@@ -287,27 +287,36 @@ def donation_history(request):
         
         if form.is_valid():
             with transaction.atomic():
-                donation = form.save()
-                donor = donation.donor
-                Donor.objects.filter(pk=donor.pk).filter(
-                    Q(last_donation_date__isnull=True)
-                    | Q(last_donation_date__lt=donation.donation_date)
-                ).update(last_donation_date=donation.donation_date)
-
-                # Only explicitly cleared units enter available inventory.
-                if request.POST.get("cleared_for_inventory") == "yes":
-                    inventory, _ = BloodInventory.objects.get_or_create(
-                        blood_group=donor.blood_group
-                    )
-                    BloodInventory.objects.filter(pk=inventory.pk).update(
-                        units_available=F("units_available") + donation.units_donated,
-                        last_updated=timezone.now(),
-                    )
-                    messages.success(request, "Donation recorded and cleared units added to stock.")
+                donor = form.cleaned_data["donor"]
+                # Serialize submissions for this donor (including SQLite writes).
+                Donor.objects.filter(pk=donor.pk).update(is_available=F("is_available"))
+                if DonationHistory.objects.filter(
+                    donor=donor, donation_date=form.cleaned_data["donation_date"]
+                ).exists():
+                    form.add_error("donation_date", "A donation is already recorded for this donor on this date.")
                 else:
-                    messages.success(request, "Donation recorded. Available stock unchanged.")
+                    donation = form.save()
+                    donor = donation.donor
+                    Donor.objects.filter(pk=donor.pk).filter(
+                        Q(last_donation_date__isnull=True)
+                        | Q(last_donation_date__lt=donation.donation_date)
+                    ).update(last_donation_date=donation.donation_date)
 
-            return redirect("donation_history")
+                    # Only explicitly cleared units enter available inventory.
+                    if request.POST.get("cleared_for_inventory") == "yes":
+                        inventory, _ = BloodInventory.objects.get_or_create(
+                            blood_group=donor.blood_group
+                        )
+                        BloodInventory.objects.filter(pk=inventory.pk).update(
+                            units_available=F("units_available") + donation.units_donated,
+                            last_updated=timezone.now(),
+                        )
+                        messages.success(request, "Donation recorded and cleared units added to stock.")
+                    else:
+                        messages.success(request, "Donation recorded. Available stock unchanged.")
+
+            if not form.errors:
+                return redirect("donation_history")
 
 
     else:
@@ -325,8 +334,6 @@ def donation_history(request):
             flat=True
         )
     )
-
-    from django.utils import timezone
 
     current_month = timezone.localdate().month
     current_year = timezone.localdate().year
