@@ -3,7 +3,8 @@ from django.urls import include, path
 
 from .views import home
 from accounts.views import StaffLoginView, staff_logout
-from accounts import user_views
+from accounts import user_views, recovery
+from django.views.generic import TemplateView
 from .report_views import download_report
 from .dashboard_views import (
     dashboard,
@@ -15,6 +16,14 @@ from .dashboard_views import (
 
 
 urlpatterns = [
+    path("accounts/forgot-password/", recovery.RecoveryView.as_view(), name="user_forgot_password"),
+    path("accounts/forgot-username/", recovery.forgot_username, name="user_forgot_username"),
+    path("hospitals/forgot-password/", recovery.HospitalRecoveryView.as_view(), name="hospital_forgot_password"),
+    path("hospitals/forgot-username/", recovery.forgot_username, {"role": "hospital"}, name="hospital_forgot_username"),
+    path("accounts/recovery/sent/", TemplateView.as_view(template_name="accounts/recovery.html", extra_context={"heading": "Check your email", "notice": "If an eligible account exists, recovery instructions have been sent."}), name="recovery_sent"),
+    path("accounts/recovery/confirm/<uidb64>/<token>/", recovery.RecoveryConfirmView.as_view(), name="recovery_confirm"),
+    path("accounts/recovery/complete/", TemplateView.as_view(template_name="accounts/recovery.html", extra_context={"heading": "Password updated", "notice": "You can now sign in using your new password."}), name="recovery_complete"),
+
     path("accounts/", user_views.login_selection, name="login_selection"),
     path("accounts/register/", user_views.user_register, name="user_register"),
     path("accounts/login/", user_views.UserLoginView.as_view(), name="user_login"),
