@@ -1,19 +1,19 @@
 <aside class="sidebar" style="overflow-y:auto;">
     <div class="logo">
-        <h1>🩸 HemoBridge</h1>
-        <p>Blood Bank Management</p>
+        <h1>HemoBridge</h1>
+        <p>Administrator workspace</p>
     </div>
     <nav aria-label="Administrator navigation">
         <ul class="nav">
-            <li><a href="{% url 'dashboard' %}" {% if active == 'dashboard' %}class="active" aria-current="page"{% endif %}>📊 Dashboard</a></li>
-            <li><a href="{% url 'blood_availability' %}">🩸 Blood Inventory</a></li>
-            <li><a href="{% url 'dashboard_requests' %}" {% if active == 'requests' %}class="active" aria-current="page"{% endif %}>📋 Blood Requests</a></li>
-            <li><a href="{% url 'donor_management' %}" {% if active == 'donors' %}class="active" aria-current="page"{% endif %}>👤 Donor Management</a></li>
-            <li><a href="{% url 'donation_history' %}" {% if active == 'donations' %}class="active" aria-current="page"{% endif %}>📝 Donation History</a></li>
-            <li><a href="{% url 'hospital_management' %}" {% if active == 'hospitals' %}class="active" aria-current="page"{% endif %}>🏥 Hospital Management</a></li>
-            <li><a href="{% url 'donor_register' %}">➕ Donor Registration</a></li>
-            <li><a href="{% url 'home' %}">🏠 Main Website</a></li>
-            <li><a href="{% url 'admin:index' %}">⚙️ Django Admin</a></li>
+            <li><a href="{% url 'dashboard' %}" {% if active == 'dashboard' %}class="active" aria-current="page"{% endif %}>Dashboard</a></li>
+            <li><a href="{% url 'blood_availability' %}">Find Blood</a></li>
+            <li><a href="{% url 'dashboard_requests' %}" {% if active == 'requests' %}class="active" aria-current="page"{% endif %}>Blood Requests</a></li>
+            <li><a href="{% url 'donor_management' %}" {% if active == 'donors' %}class="active" aria-current="page"{% endif %}>Donor Management</a></li>
+            <li><a href="{% url 'donation_history' %}" {% if active == 'donations' %}class="active" aria-current="page"{% endif %}>Donation History</a></li>
+            <li><a href="{% url 'hospital_management' %}" {% if active == 'hospitals' %}class="active" aria-current="page"{% endif %}>Hospital Management</a></li>
+            <li><a href="{% url 'donor_register' %}">Donor Registration</a></li>
+            <li><a href="{% url 'home' %}">Main Website</a></li>
+            <li><a href="{% url 'admin:index' %}">Django Admin</a></li>
         </ul>
     </nav>
     <div style="padding:12px 15px;overflow-wrap:anywhere;">Signed in as {{ request.user.get_username }}</div>
@@ -21,4 +21,4 @@
         {% csrf_token %}
         <button type="submit" style="width:100%;padding:10px;border:1px solid white;border-radius:8px;background:transparent;color:white;cursor:pointer;">Sign out</button>
     </form>
-</aside>
+<style>.sidebar{background:#fff!important;color:#263244!important;border-right:1px solid #e5e8ee;box-shadow:none!important}.sidebar .logo{text-align:left;padding:10px 12px}.sidebar .logo h1{color:#99162a;font-size:24px}.sidebar .logo p{color:#64748b}.sidebar .nav a{color:#475569!important;font-weight:650;font-size:14px}.sidebar .nav a:hover,.sidebar .nav a.active{background:#fcebec!important;color:#99162a!important}.sidebar .nav a.active{box-shadow:inset 3px 0 #99162a}.sidebar button{color:#99162a!important;border-color:#e5e8ee!important}.sidebar .nav li{margin-bottom:5px}</style></aside>
