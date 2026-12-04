@@ -172,7 +172,7 @@ def toggle_hospital_verification(
 
         hospital.is_verified = False
 
-        hospital.save()
+        hospital.save(update_fields=['is_verified'])
 
         messages.warning(
             request,
