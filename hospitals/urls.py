@@ -1,9 +1,13 @@
 from django.urls import path
 
-from . import views
+from . import views, portal
 
 
 urlpatterns = [
+    path("register/", portal.register, name="hospital_register"),
+    path("login/", portal.HospitalLoginView.as_view(), name="hospital_login"),
+    path("portal/", portal.portal, name="hospital_portal"),
+    path("logout/", portal.hospital_logout, name="hospital_logout"),
 
     path(
         "management/",
