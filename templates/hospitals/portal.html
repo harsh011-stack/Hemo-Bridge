@@ -2,7 +2,8 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hospital Portal | HemoBridge</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#222;font:16px Arial,sans-serif}header{background:#8b0000;color:white;padding:24px}header a{color:white}main{max-width:900px;margin:32px auto;padding:24px;background:white;border-radius:14px;box-shadow:0 4px 20px #0001}label{display:block;font-weight:bold;margin-bottom:6px}input,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:6px;font:inherit}button{background:#8b0000;color:white;border:0;padding:12px 20px;border-radius:7px;cursor:pointer}a{color:#8b0000}.errorlist{color:#a00000}.helptext{font-size:13px;color:#666}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid #ddd}.table{overflow:auto}.notice{background:#fff3cd;padding:16px;border-radius:8px}
-</style></head><body><header><strong>🩸 HemoBridge | Hospital Portal</strong> · <a href="{% url 'home' %}">Main website</a></header><main>
+main{width:calc(100% - 32px)}main.dashboard{max-width:1200px;background:transparent;box-shadow:none;padding:0}.panel{background:white;border-radius:12px;padding:24px;margin:20px 0;box-shadow:0 4px 18px #0001}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}.metric{background:white;border-left:4px solid #8b0000;padding:18px;border-radius:10px}.metric strong{display:block;font-size:28px;color:#8b0000;margin-top:10px}.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.toolbar h1{margin:0}.links{display:flex;gap:16px;flex-wrap:wrap}.stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:12px}.stock div{padding:15px;background:#f4f6f9;border-radius:8px;text-align:center}.stock strong{display:block;color:#8b0000;font-size:22px}select{width:100%;padding:10px;border:1px solid #aaa;border-radius:6px;background:white;font:inherit}.success{background:#e6f5e9;padding:12px;border-radius:8px}.verified{color:#176b32;font-weight:bold}
+</style></head><body><header><strong>🩸 HemoBridge | Hospital Portal</strong> · <a href="{% url 'home' %}">Main website</a></header><main {% if mode == 'portal' %}class="dashboard"{% endif %}>
 {% if mode == "register" %}
 <h1>Hospital Registration</h1><p>New accounts require administrator verification.</p>
 <form method="post">{% csrf_token %}{{ account.as_p }}{{ form.as_p }}<button>Register hospital</button></form>
@@ -11,11 +12,17 @@
 <h1>Hospital Login</h1><form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Sign in</button></form>
 <p>New hospital? <a href="{% url 'hospital_register' %}">Register here</a></p>
 {% else %}
-<h1>{{ hospital.name }}</h1><form method="post" action="{% url 'hospital_logout' %}">{% csrf_token %}<button>Sign out</button></form>
+<div class="panel toolbar"><div><h1>{{ hospital.name }}</h1><p>{{ hospital.city }} · {{ hospital.registration_number }}</p></div><form method="post" action="{% url 'hospital_logout' %}">{% csrf_token %}<button>Sign out</button></form></div>
+{% for message in messages %}<p class="success" role="status">{{ message }}</p>{% endfor %}
 {% if hospital.is_verified %}
-<p>Verification: Approved</p><h2>Your blood requests</h2><div class="table"><table><thead><tr><th>Blood group</th><th>Units</th><th>Urgency</th><th>Status</th><th>Date</th></tr></thead><tbody>
+<p class="verified">✓ Verified hospital</p>
+<nav class="links" aria-label="Hospital navigation"><a href="#new-request">New blood request</a><a href="#inventory">Blood availability</a><a href="#history">Request history</a><a href="#profile">Hospital profile</a></nav>
+<h2>Request overview</h2><div class="cards">{% for item in stats %}<div class="metric">{{ item.label }}<strong>{{ item.count }}</strong></div>{% endfor %}</div>
+<section class="panel" id="inventory"><h2>Blood availability</h2><div class="stock">{% for item in inventory %}<div>{{ item.group }}<strong>{{ item.units|default_if_none:"—" }}</strong>units</div>{% endfor %}</div><p>Stock is indicative; requests require administrator approval.</p></section>
+<section class="panel" id="new-request"><h2>New blood request</h2><form method="post" action="{% url 'hospital_portal' %}#new-request">{% csrf_token %}{{ form.as_p }}<button>Submit blood request</button></form></section>
+<section class="panel" id="history"><h2>Your blood requests</h2><div class="table"><table><thead><tr><th>Blood group</th><th>Units</th><th>Urgency</th><th>Status</th><th>Date</th></tr></thead><tbody>
 {% for item in requests %}<tr><td>{{ item.blood_group }}</td><td>{{ item.units_required }}</td><td>{{ item.urgency }}</td><td>{{ item.status }}</td><td>{{ item.request_date|date:"d M Y" }}</td></tr>{% empty %}<tr><td colspan="5">No requests yet.</td></tr>{% endfor %}
-</tbody></table></div>
+</tbody></table></div></section><section class="panel" id="profile"><h2>Hospital profile</h2><p>Email: {{ hospital.email }}</p><p>Phone: {{ hospital.phone }}</p><p>Address: {{ hospital.address }}</p></section>
 {% else %}<p class="notice">Your hospital is awaiting administrator verification. Request history is unavailable until approved.</p>{% endif %}
 {% endif %}
 </main></body></html>
