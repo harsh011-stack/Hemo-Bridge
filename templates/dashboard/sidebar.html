@@ -1,0 +1,19 @@
+<aside class="sidebar" style="overflow-y:auto;">
+    <div class="logo">
+        <h1>🩸 HemoBridge</h1>
+        <p>Blood Bank Management</p>
+    </div>
+    <nav aria-label="Administrator navigation">
+        <ul class="nav">
+            <li><a href="{% url 'dashboard' %}" {% if active == 'dashboard' %}class="active" aria-current="page"{% endif %}>📊 Dashboard</a></li>
+            <li><a href="{% url 'blood_availability' %}">🩸 Blood Inventory</a></li>
+            <li><a href="{% url 'dashboard_requests' %}" {% if active == 'requests' %}class="active" aria-current="page"{% endif %}>📋 Blood Requests</a></li>
+            <li><a href="{% url 'donor_management' %}" {% if active == 'donors' %}class="active" aria-current="page"{% endif %}>👤 Donor Management</a></li>
+            <li><a href="{% url 'donation_history' %}" {% if active == 'donations' %}class="active" aria-current="page"{% endif %}>📝 Donation History</a></li>
+            <li><a href="{% url 'hospital_management' %}" {% if active == 'hospitals' %}class="active" aria-current="page"{% endif %}>🏥 Hospital Management</a></li>
+            <li><a href="{% url 'donor_register' %}">➕ Donor Registration</a></li>
+            <li><a href="{% url 'home' %}">🏠 Main Website</a></li>
+            <li><a href="{% url 'admin:index' %}">⚙️ Django Admin</a></li>
+        </ul>
+    </nav>
+</aside>
