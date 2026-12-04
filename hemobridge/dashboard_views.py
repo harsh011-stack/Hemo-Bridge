@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db import transaction, models
-from django.db.models import Sum
+from django.db.models import Sum, Count
 from django.shortcuts import get_object_or_404, redirect, render
 
 from donors.models import Donor
@@ -38,17 +38,29 @@ def dashboard(request):
         )["total"] or 0
     )
 
-    blood_inventory = (
-        BloodInventory.objects
-        .all()
-        .order_by("blood_group")
-    )
-
-    low_stock_blood = (
-        BloodInventory.objects
-        .filter(units_available__lt=10)
-        .order_by("units_available")
-    )
+    # Include all eight groups, distinguishing missing records from zero stock.
+    stock = dict(BloodInventory.objects.values_list("blood_group", "units_available"))
+    maximum = max([1, *stock.values()])
+    blood_inventory = []
+    for group, _ in BloodInventory.BLOOD_GROUP_CHOICES:
+        units = stock.get(group, 0)
+        status = ("Missing record" if group not in stock else
+                  "Out of stock" if units == 0 else
+                  "Critical" if units < 5 else
+                  "Low stock" if units < 10 else "Available")
+        blood_inventory.append({
+            "blood_group": group, "units_available": units,
+            "stock_status": status, "missing": group not in stock,
+            "percent": round(units * 100 / maximum),
+        })
+    low_stock_blood = [row for row in blood_inventory if row["units_available"] < 10]
+    counts = dict(BloodRequest.objects.values("status").annotate(
+        count=Count("id")).values_list("status", "count"))
+    request_stats = [
+        {"status": status, "count": counts.get(status, 0),
+         "percent": round(counts.get(status, 0) * 100 / max(1, total_requests))}
+        for status, _ in BloodRequest.STATUS_CHOICES
+    ]
 
     emergency_pending = (
         BloodRequest.objects
@@ -74,6 +86,7 @@ def dashboard(request):
         "emergency_requests": emergency_requests,
         "total_blood_units": total_blood_units,
         "blood_inventory": blood_inventory,
+        "request_stats": request_stats,
         "low_stock_blood": low_stock_blood,
         "emergency_pending": emergency_pending,
         "recent_requests": recent_requests,
