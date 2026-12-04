@@ -1,4 +1,8 @@
-from django.contrib.auth import get_user_model, logout
+from django.contrib.auth import get_user_model, logout, update_session_auth_hash
+from django import forms
+from django.contrib.auth.forms import PasswordChangeForm
+from django.utils import timezone
+from datetime import timedelta
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib.auth.views import LoginView
 from django.contrib.auth.decorators import login_required
@@ -13,6 +17,12 @@ from donors.forms import DonorForm
 from django.db import transaction, IntegrityError
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods
+
+
+class AccountDetailsForm(forms.ModelForm):
+    class Meta:
+        model = get_user_model()
+        fields = ("first_name", "last_name", "email")
 
 
 class PersonalDonorForm(DonorForm):
@@ -65,12 +75,24 @@ def user_dashboard(request):
     if not is_regular(request.user):
         return redirect("login_selection")
     donor = Donor.objects.filter(user=request.user).first()
-    form = PersonalDonorForm(request.POST if request.method == "POST" else None,
+    action = request.POST.get("action", "donor") if request.method == "POST" else ""
+    account_form = AccountDetailsForm(request.POST if action == "account" else None, instance=request.user)
+    password_form = PasswordChangeForm(request.user, request.POST if action == "password" else None)
+    if action == "account" and account_form.is_valid():
+        account_form.save()
+        messages.success(request, "Account details updated.")
+        return redirect("user_dashboard")
+    if action == "password" and password_form.is_valid():
+        user = password_form.save()
+        update_session_auth_hash(request, user)
+        messages.success(request, "Password changed successfully.")
+        return redirect("user_dashboard")
+    form = PersonalDonorForm(request.POST if action == "donor" else None,
         instance=donor, initial={"name": request.user.get_full_name(), "email": request.user.email} if donor is None else None)
     if donor:
         for field in ("blood_group", "date_of_birth", "gender", "name", "email"):
             form.fields[field].disabled = True
-    if request.method == "POST" and form.is_valid():
+    if action == "donor" and form.is_valid():
         try:
             with transaction.atomic():
                 if donor:
@@ -87,8 +109,12 @@ def user_dashboard(request):
             messages.success(request, "Donor profile saved.")
             return redirect("user_dashboard")
     history = donor.donation_history.all() if donor else []
+    next_date = donor.last_donation_date + timedelta(days=90) if donor and donor.last_donation_date else None
+    interval_met = next_date <= timezone.localdate() if next_date else None
     return render(request, "accounts/user_portal.html", {"mode": "dashboard",
-        "donor": donor, "donor_form": form, "history": history})
+        "donor": donor, "donor_form": form, "history": history,
+        "account_form": account_form, "password_form": password_form,
+        "next_date": next_date, "interval_met": interval_met})
 
 
 @require_POST
