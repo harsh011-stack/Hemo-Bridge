@@ -575,6 +575,13 @@
 
         }
 
+        .analytics-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:25px; }
+        .analytics-row { margin:12px 0; }
+        .analytics-label { display:flex; justify-content:space-between; gap:8px; font-size:14px; margin-bottom:5px; }
+        .analytics-track { height:12px; background:#eee; border-radius:8px; overflow:hidden; }
+        .analytics-fill { height:100%; background:#8b0000; border-radius:8px; }
+        .analytics-fill.request-fill { background:#356a9a; }
+        .critical { background:#8b0000; color:white; }
     </style>
 
 </head>
@@ -953,8 +960,7 @@
                 </h3>
 
                 <p>
-                    The following blood groups have fewer than
-                    10 units available:
+                    The following blood groups have fewer than 10 available units or no inventory record:
                 </p>
 
 
@@ -966,7 +972,7 @@
                     <span class="low-stock-item">
 
                         {{ blood.blood_group }} -
-                        {{ blood.units_available }} units
+                        {% if blood.missing %}Missing record{% else %}{{ blood.units_available }} units ({{ blood.stock_status }}){% endif %}
 
                     </span>
 
@@ -1000,7 +1006,7 @@
 
                     <div class="units">
 
-                        {{ blood.units_available }}
+                        {% if blood.missing %}—{% else %}{{ blood.units_available }}{% endif %}
 
                     </div>
 
@@ -1012,7 +1018,9 @@
                     </div>
 
 
-                    {% if blood.units_available < 10 %}
+                    {% if blood.missing or blood.units_available < 5 %}
+                    <span class="available critical">{{ blood.stock_status }}</span>
+                    {% elif blood.units_available < 10 %}
 
                     <span class="available low">
 
@@ -1048,6 +1056,31 @@
         </section>
 
 
+
+        <section class="section">
+            <div class="section-header"><h2>Dashboard Analytics</h2></div>
+            <div class="analytics-grid">
+                <div>
+                    <h3>Available stock by blood group</h3>
+                    {% for blood in blood_inventory %}
+                    <div class="analytics-row">
+                        <div class="analytics-label"><strong>{{ blood.blood_group }}</strong><span>{% if blood.missing %}No record{% else %}{{ blood.units_available }} units{% endif %}</span></div>
+                        <div class="analytics-track"><div class="analytics-fill" style="width:{{ blood.percent }}%"></div></div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div>
+                    <h3>Blood requests by status</h3>
+                    {% for item in request_stats %}
+                    <div class="analytics-row">
+                        <div class="analytics-label"><strong>{{ item.status }}</strong><span>{{ item.count }} ({{ item.percent }}%)</span></div>
+                        <div class="analytics-track"><div class="analytics-fill request-fill" style="width:{{ item.percent }}%"></div></div>
+                    </div>
+                    {% endfor %}
+                    {% if not total_requests %}<p>No requests recorded yet.</p>{% endif %}
+                </div>
+            </div>
+        </section>
 
         <!-- =============================
              RECENT REQUESTS
