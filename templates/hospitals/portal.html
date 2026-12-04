@@ -1,17 +1,18 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hospital Portal | HemoBridge</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#222;font:16px Arial,sans-serif}header{background:#8b0000;color:white;padding:24px}header a{color:white}main{max-width:900px;margin:32px auto;padding:24px;background:white;border-radius:14px;box-shadow:0 4px 20px #0001}label{display:block;font-weight:bold;margin-bottom:6px}input,textarea{width:100%;padding:10px;border:1px solid #aaa;border-radius:6px;font:inherit}button{background:#8b0000;color:white;border:0;padding:12px 20px;border-radius:7px;cursor:pointer}a{color:#8b0000}.errorlist{color:#a00000}.helptext{font-size:13px;color:#666}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid #ddd}.table{overflow:auto}.notice{background:#fff3cd;padding:16px;border-radius:8px}
 main{width:calc(100% - 32px)}main.dashboard{max-width:1200px;background:transparent;box-shadow:none;padding:0}.panel{background:white;border-radius:12px;padding:24px;margin:20px 0;box-shadow:0 4px 18px #0001}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}.metric{background:white;border-left:4px solid #8b0000;padding:18px;border-radius:10px}.metric strong{display:block;font-size:28px;color:#8b0000;margin-top:10px}.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.toolbar h1{margin:0}.links{display:flex;gap:16px;flex-wrap:wrap}.stock{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:12px}.stock div{padding:15px;background:#f4f6f9;border-radius:8px;text-align:center}.stock strong{display:block;color:#8b0000;font-size:22px}select{width:100%;padding:10px;border:1px solid #aaa;border-radius:6px;background:white;font:inherit}.success{background:#e6f5e9;padding:12px;border-radius:8px}.verified{color:#176b32;font-weight:bold}
 header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header a{text-decoration:none}.links a{background:#8b0000;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600}.panel{overflow-wrap:anywhere}.metric{min-width:0}button{font:inherit}a:focus-visible,button:focus-visible{outline:3px solid #c45b5b;outline-offset:3px}@media(max-width:600px){header{padding:16px}main{margin:16px auto;padding:16px}.panel{padding:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head><body><header><strong>🩸 HemoBridge | Hospital Portal</strong> · <a href="{% url 'home' %}">Main website</a></header><main {% if mode == 'portal' %}class="dashboard"{% endif %}>
+</style><link rel="stylesheet" href="{% static 'css/portal-polish.css' %}"></head><body><header><strong>🩸 HemoBridge | Hospital Portal</strong> · <a href="{% url 'home' %}">Main website</a></header><main {% if mode == 'portal' %}class="dashboard"{% endif %}>
 {% if mode == "register" %}
 <h1>Hospital Registration</h1><p>New accounts require administrator verification.</p>
 <form method="post">{% csrf_token %}{{ account.as_p }}{{ form.as_p }}<button>Register hospital</button></form>
 <p>Already registered? <a href="{% url 'hospital_login' %}">Sign in</a></p>
 {% elif mode == "login" %}
 <h1>Hospital Login</h1><form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Sign in</button></form>
-<p>New hospital? <a href="{% url 'hospital_register' %}">Register here</a></p>
+<div class="recovery-links"><a href="{% url 'hospital_forgot_password' %}">Forgot password?</a><a href="{% url 'hospital_forgot_username' %}">Forgot username?</a></div><p>New hospital? <a href="{% url 'hospital_register' %}">Register here</a></p>
 {% else %}
 <div class="panel toolbar"><div><h1>{{ hospital.name }}</h1><p>{{ hospital.city }} · {{ hospital.registration_number }}</p></div><form method="post" action="{% url 'hospital_logout' %}">{% csrf_token %}<button>Sign out</button></form></div>
 {% for message in messages %}<p class="success" role="status">{{ message }}</p>{% endfor %}
