@@ -47,7 +47,9 @@ def register(request):
     if request.method == "POST" and account.is_valid() and profile.is_valid():
         try:
             with transaction.atomic():
-                user = account.save()
+                user = account.save(commit=False)
+                user.email = profile.cleaned_data['email']
+                user.save()
                 hospital = profile.save(commit=False)
                 hospital.user = user
                 hospital.is_verified = False
