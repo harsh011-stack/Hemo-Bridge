@@ -709,6 +709,16 @@
              STATISTICS
         ============================== -->
 
+        <section class="section">
+            <div class="section-header"><h2>Download Reports</h2></div>
+            <p style="margin-bottom:15px;color:#666;">Export current aggregate statistics as Excel-compatible CSV files.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                <a class="btn btn-primary" href="{% url 'download_report' 'inventory' %}">Download Blood Inventory</a>
+                <a class="btn btn-primary" href="{% url 'download_report' 'donors' %}">Download Donor Statistics</a>
+                <a class="btn btn-primary" href="{% url 'download_report' 'requests' %}">Download Blood Requests</a>
+            </div>
+        </section>
+
         <section class="stats">
 
 
