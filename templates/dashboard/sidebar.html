@@ -16,4 +16,9 @@
             <li><a href="{% url 'admin:index' %}">⚙️ Django Admin</a></li>
         </ul>
     </nav>
+    <div style="padding:12px 15px;overflow-wrap:anywhere;">Signed in as {{ request.user.get_username }}</div>
+    <form method="post" action="{% url 'staff_logout' %}" style="padding:0 15px 15px;">
+        {% csrf_token %}
+        <button type="submit" style="width:100%;padding:10px;border:1px solid white;border-radius:8px;background:transparent;color:white;cursor:pointer;">Sign out</button>
+    </form>
 </aside>
