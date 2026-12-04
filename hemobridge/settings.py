@@ -146,3 +146,11 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Console delivery is for local testing only. Configure SMTP before deployment.
+if DEBUG:
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+else:
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.smtp.EmailBackend", "HOST": os.environ.get("HEMOBRIDGE_EMAIL_HOST", "localhost"), "PORT": int(os.environ.get("HEMOBRIDGE_EMAIL_PORT", "587")), "USERNAME": os.environ.get("HEMOBRIDGE_EMAIL_USER", ""), "PASSWORD": os.environ.get("HEMOBRIDGE_EMAIL_PASSWORD", ""), "USE_TLS": True}}
+DEFAULT_FROM_EMAIL = os.environ.get("HEMOBRIDGE_FROM_EMAIL", "hemobridge@example.test")
+PASSWORD_RESET_TIMEOUT = 1800
