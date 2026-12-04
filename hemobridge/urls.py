@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from .views import home
+from accounts.views import StaffLoginView, staff_logout
 from .report_views import download_report
 from .dashboard_views import (
     dashboard,
@@ -20,6 +21,9 @@ urlpatterns = [
         home,
         name="home"
     ),
+
+    path("dashboard/login/", StaffLoginView.as_view(), name="staff_login"),
+    path("dashboard/logout/", staff_logout, name="staff_logout"),
 
     # HemoBridge Admin Dashboard
     path(
