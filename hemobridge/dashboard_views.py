@@ -237,205 +237,34 @@ def dashboard_requests(request):
     )
 
 
-# ============================================================
-# APPROVE REQUEST
-# ============================================================
+from requests.services import transition_request
+from django.core.exceptions import ValidationError
+from django.views.decorators.http import require_POST
 
-@staff_member_required
-def approve_dashboard_request(
-    request,
-    request_id
-):
 
-    # Only POST requests are allowed.
-
-    if request.method != "POST":
-
-        return redirect(
-            "dashboard_requests"
-        )
-
-    # Get requested blood request.
-
-    blood_request = get_object_or_404(
-        BloodRequest,
-        id=request_id
-    )
-
-    # --------------------------------------------------------
-    # CHECK STATUS
-    # --------------------------------------------------------
-
-    if blood_request.status != "Pending":
-
-        messages.warning(
-            request,
-
-            f"{blood_request.patient_name}'s request "
-            f"is already {blood_request.status}."
-        )
-
-        return redirect(
-            "dashboard_requests"
-        )
-
-    # --------------------------------------------------------
-    # APPROVE REQUEST AND UPDATE INVENTORY
-    # --------------------------------------------------------
-
+def _transition(request, request_id, target):
+    get_object_or_404(BloodRequest, pk=request_id)
     try:
+        transition_request(request_id, target)
+        messages.success(request, f"Blood request {target.lower()} successfully.")
+    except ValidationError as exc:
+        messages.error(request, "; ".join(exc.messages))
+    return redirect("dashboard_requests")
 
-        with transaction.atomic():
-
-            # Lock inventory row while updating.
-
-            inventory = (
-                BloodInventory.objects
-                .select_for_update()
-                .get(
-                    blood_group=blood_request.blood_group
-                )
-            )
-
-            # ------------------------------------------------
-            # CHECK BLOOD AVAILABILITY
-            # ------------------------------------------------
-
-            if (
-                inventory.units_available
-                < blood_request.units_required
-            ):
-
-                messages.error(
-                    request,
-
-                    f"Not enough "
-                    f"{blood_request.blood_group} blood "
-                    f"available for "
-                    f"{blood_request.patient_name}. "
-
-                    f"Available: "
-                    f"{inventory.units_available} units, "
-
-                    f"Required: "
-                    f"{blood_request.units_required} units."
-                )
-
-                return redirect(
-                    "dashboard_requests"
-                )
-
-            # ------------------------------------------------
-            # DEDUCT REQUIRED UNITS
-            # ------------------------------------------------
-
-            inventory.units_available -= (
-                blood_request.units_required
-            )
-
-            inventory.save()
-
-            # ------------------------------------------------
-            # UPDATE REQUEST STATUS
-            # ------------------------------------------------
-
-            blood_request.status = "Approved"
-
-            blood_request.save()
-
-        # ----------------------------------------------------
-        # SUCCESS MESSAGE
-        # ----------------------------------------------------
-
-        messages.success(
-            request,
-
-            f"Blood request for "
-            f"{blood_request.patient_name} "
-            f"was approved successfully. "
-
-            f"{blood_request.units_required} "
-            f"unit(s) of "
-            f"{blood_request.blood_group} "
-            f"deducted from inventory."
-        )
-
-    except BloodInventory.DoesNotExist:
-
-        messages.error(
-            request,
-
-            f"No inventory record found for "
-            f"{blood_request.blood_group}."
-        )
-
-    return redirect(
-        "dashboard_requests"
-    )
-
-
-# ============================================================
-# REJECT REQUEST
-# ============================================================
 
 @staff_member_required
-def reject_dashboard_request(
-    request,
-    request_id
-):
+@require_POST
+def approve_dashboard_request(request, request_id):
+    return _transition(request, request_id, "Approved")
 
-    # Only POST requests are allowed.
 
-    if request.method != "POST":
+@staff_member_required
+@require_POST
+def reject_dashboard_request(request, request_id):
+    return _transition(request, request_id, "Rejected")
 
-        return redirect(
-            "dashboard_requests"
-        )
 
-    # Get requested blood request.
-
-    blood_request = get_object_or_404(
-        BloodRequest,
-        id=request_id
-    )
-
-    # --------------------------------------------------------
-    # CHECK STATUS
-    # --------------------------------------------------------
-
-    if blood_request.status != "Pending":
-
-        messages.warning(
-            request,
-
-            f"{blood_request.patient_name}'s request "
-            f"is already {blood_request.status}."
-        )
-
-        return redirect(
-            "dashboard_requests"
-        )
-
-    # --------------------------------------------------------
-    # REJECT REQUEST
-    # --------------------------------------------------------
-
-    blood_request.status = "Rejected"
-
-    blood_request.save()
-
-    # --------------------------------------------------------
-    # SUCCESS MESSAGE
-    # --------------------------------------------------------
-
-    messages.success(
-        request,
-
-        f"Blood request for "
-        f"{blood_request.patient_name} "
-        f"was rejected."
-    )
-
-    return redirect(
-        "dashboard_requests"
-    )
+@staff_member_required
+@require_POST
+def complete_dashboard_request(request, request_id):
+    return _transition(request, request_id, "Completed")
