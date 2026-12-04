@@ -37,6 +37,7 @@ def is_regular(user):
 
 
 class RegularRegistrationForm(UserCreationForm):
+    email = forms.EmailField(required=True)
     class Meta(UserCreationForm.Meta):
         model = get_user_model()
         fields = ("username", "first_name", "last_name", "email")
