@@ -36,3 +36,7 @@ This is not a clinically validated blood bank product. The 90-day donation inter
 ## Verification
 
 Run python manage.py check, python manage.py makemigrations --check --dry-run and python manage.py test -v 2 before merging. Test all three roles manually, including denied access and request completion. 
+
+## Account recovery
+
+User and hospital sign-in pages provide password and username recovery. Local development prints recovery emails in the server terminal. Password links expire after 30 minutes. New hospital accounts copy their registered email to the linked authentication account. For older hospital accounts with blank authentication emails, an administrator must verify ownership and set the correct email on the linked Django user. Do not automatically trust unverified historical addresses. Before public deployment configure SMTP using HEMOBRIDGE_EMAIL_HOST, HEMOBRIDGE_EMAIL_PORT, HEMOBRIDGE_EMAIL_USER, HEMOBRIDGE_EMAIL_PASSWORD and HEMOBRIDGE_FROM_EMAIL, and add recovery rate limiting and email verification.
