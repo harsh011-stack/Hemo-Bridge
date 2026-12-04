@@ -19,6 +19,11 @@ urlpatterns = [
     path("accounts/register/", user_views.user_register, name="user_register"),
     path("accounts/login/", user_views.UserLoginView.as_view(), name="user_login"),
     path("accounts/dashboard/", user_views.user_dashboard, name="user_dashboard"),
+    path("accounts/profile/", user_views.user_dashboard, {"page": "profile"}, name="user_profile"),
+    path("accounts/donor/", user_views.user_dashboard, {"page": "donor"}, name="user_donor"),
+    path("accounts/eligibility/", user_views.user_dashboard, {"page": "eligibility"}, name="user_eligibility"),
+    path("accounts/password/", user_views.user_dashboard, {"page": "password"}, name="user_password"),
+    path("accounts/history/", user_views.user_dashboard, {"page": "history"}, name="user_history"),
     path("accounts/logout/", user_views.user_logout, name="user_logout"),
 
 
