@@ -14,7 +14,7 @@ from requests.models import BloodRequest
 # ADMIN DASHBOARD
 # ============================================================
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 def dashboard(request):
 
     total_donors = Donor.objects.count()
@@ -103,7 +103,7 @@ def dashboard(request):
 # REQUEST MANAGEMENT
 # ============================================================
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 def dashboard_requests(request):
 
     # --------------------------------------------------------
@@ -265,19 +265,19 @@ def _transition(request, request_id, target):
     return redirect("dashboard_requests")
 
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 @require_POST
 def approve_dashboard_request(request, request_id):
     return _transition(request, request_id, "Approved")
 
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 @require_POST
 def reject_dashboard_request(request, request_id):
     return _transition(request, request_id, "Rejected")
 
 
-@staff_member_required
+@staff_member_required(login_url="staff_login")
 @require_POST
 def complete_dashboard_request(request, request_id):
     return _transition(request, request_id, "Completed")
